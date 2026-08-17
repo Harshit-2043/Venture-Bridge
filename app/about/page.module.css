@@ -1,0 +1,168 @@
+.hero {
+  padding-top: calc(84px + clamp(50px, 8vw, 100px));
+  padding-bottom: clamp(50px, 6vw, 80px);
+  background: linear-gradient(180deg, #fbfcff 0%, var(--vb-white) 65%);
+}
+
+.heading {
+  margin-top: 20px;
+  max-width: 900px;
+  font-size: clamp(34px, 5vw, 62px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--vb-navy);
+}
+
+.lede {
+  margin-top: 28px;
+  max-width: 560px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--vb-ink-muted);
+}
+
+.philosophy {
+  padding-block: clamp(60px, 8vw, 100px);
+  border-top: 1px solid var(--vb-line);
+  border-bottom: 1px solid var(--vb-line);
+}
+
+.philosophyGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.philosophyHeading {
+  margin-top: 20px;
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--vb-navy);
+  max-width: 420px;
+}
+
+.philosophyBody {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--vb-ink-muted);
+}
+
+.values {
+  padding-block: clamp(70px, 9vw, 120px);
+}
+
+.valueGrid {
+  margin-top: 44px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.valueCard {
+  padding: 28px 24px;
+  border-radius: var(--vb-radius-md);
+  background: var(--vb-grey);
+}
+
+.valueNum {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vb-blue);
+}
+
+.valueCard h3 {
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--vb-navy);
+}
+
+.valueCard p {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--vb-ink-muted);
+}
+
+.team {
+  padding-block: clamp(70px, 9vw, 120px);
+  background: var(--vb-navy);
+  color: var(--vb-white);
+}
+
+.teamHead {
+  max-width: 560px;
+}
+
+.teamHeading {
+  margin-top: 20px;
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.teamGrid {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.teamCard {
+  padding: 26px 22px;
+  border-radius: var(--vb-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.teamCard h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.teamCard p {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.ctaSection {
+  padding-block: clamp(70px, 9vw, 110px);
+}
+
+.ctaInner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+
+.ctaHeading {
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--vb-navy);
+  max-width: 600px;
+}
+
+@media (max-width: 900px) {
+  .philosophyGrid,
+  .valueGrid,
+  .teamGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .philosophyGrid,
+  .valueGrid,
+  .teamGrid {
+    grid-template-columns: 1fr;
+  }
+}

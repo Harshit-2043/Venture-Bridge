@@ -1,0 +1,140 @@
+.section {
+  position: relative;
+  background: var(--vb-white);
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: clamp(30px, 6vw, 90px);
+  align-items: center;
+  width: 100%;
+}
+
+.rail {
+  position: sticky;
+  top: 120px;
+}
+
+.railHeading {
+  margin-top: 20px;
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--vb-navy);
+  max-width: 380px;
+}
+
+.steps {
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.step,
+.stepActive {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  font-size: 20px;
+  font-weight: 600;
+  border-top: 1px solid var(--vb-line);
+  color: var(--vb-slate);
+  transition: color 0.4s ease;
+}
+
+.step:last-child,
+.stepActive:last-child {
+  border-bottom: 1px solid var(--vb-line);
+}
+
+.stepActive {
+  color: var(--vb-navy);
+}
+
+.stepNum {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vb-blue);
+  min-width: 24px;
+}
+
+.stage {
+  position: relative;
+  min-height: 520px;
+}
+
+.panel {
+  background: var(--vb-grey);
+  border-radius: var(--vb-radius-lg);
+  padding: clamp(32px, 4vw, 56px);
+  will-change: transform, opacity, filter;
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+}
+
+.panelNum {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--vb-blue);
+  letter-spacing: 0.06em;
+}
+
+.panelHeading {
+  margin-top: 18px;
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--vb-navy);
+}
+
+.panelTagline {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--vb-ink-muted);
+  max-width: 440px;
+}
+
+.chips {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+  align-content: flex-start;
+}
+
+.chips li {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--vb-white);
+  border: 1px solid var(--vb-line);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vb-navy);
+}
+
+.panelCta {
+  margin-top: 32px;
+  align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+  .inner {
+    grid-template-columns: 1fr;
+  }
+  .rail {
+    position: static;
+  }
+  .stage,
+  .panel {
+    min-height: auto;
+  }
+}

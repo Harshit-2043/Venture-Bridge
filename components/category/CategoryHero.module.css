@@ -1,0 +1,70 @@
+.hero {
+  padding-top: calc(84px + clamp(50px, 8vw, 100px));
+  padding-bottom: clamp(50px, 7vw, 90px);
+  background: linear-gradient(180deg, #fbfcff 0%, var(--vb-white) 65%);
+}
+
+.inner {
+  max-width: 900px;
+}
+
+.switcher {
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--vb-grey);
+  margin-bottom: 40px;
+}
+
+.pill,
+.pillActive {
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--vb-slate);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.pillActive {
+  background: var(--vb-navy);
+  color: var(--vb-white);
+}
+
+.pill:hover {
+  color: var(--vb-navy);
+}
+
+.eyebrow {
+  margin-bottom: 20px;
+}
+
+.heading {
+  font-size: clamp(38px, 6vw, 76px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  color: var(--vb-navy);
+}
+
+.description {
+  margin-top: 26px;
+  max-width: 560px;
+  font-size: clamp(15.5px, 1.4vw, 18px);
+  line-height: 1.6;
+  color: var(--vb-ink-muted);
+}
+
+.actions {
+  margin-top: 40px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vb-slate);
+}
