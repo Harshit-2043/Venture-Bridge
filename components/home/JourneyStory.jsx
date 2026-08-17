@@ -26,11 +26,6 @@ export default function JourneyStory() {
     const visuals = visualsRef.current;
     const n = CATEGORY_ORDER.length;
 
-    const nextSection = document.getElementById("who-we-help");
-    if (nextSection) {
-      gsap.set(nextSection, { pointerEvents: "auto" });
-    }
-
     const ctx = gsap.context(() => {
       gsap.set(visuals, { autoAlpha: 0, y: 34, scale: 1.03, filter: "blur(6px)" });
       gsap.set(visuals[0], { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)" });
@@ -52,29 +47,6 @@ export default function JourneyStory() {
           onUpdate: (self) => {
             const idx = Math.min(n - 1, Math.round(self.progress * (n - 1)));
             setActive(idx);
-
-            // The pinned scene (using ScrollSmoother's transform-based pin,
-            // not position:fixed) doesn't automatically paint above later
-            // in-flow siblings, so the next section can start rendering into
-            // the same viewport area during the final stretch of the pin.
-            // z-index (in CSS) fixes the stacking; this keeps that overlap
-            // window from reading as two competing sharp text layers by
-            // treating the incoming section as a soft, blurred background
-            // for that stretch, then resolving it to fully sharp exactly as
-            // the pin finishes and it becomes the real foreground.
-            if (nextSection) {
-              const tailStart = 0.82;
-              const p = self.progress;
-              const t = p < tailStart ? 0 : Math.min(1, (p - tailStart) / (1 - tailStart));
-              const curve = Math.sin(Math.PI * t); // 0 -> 1 -> 0 across the tail
-              const blur = 8 * curve;
-              const opacity = 1 - 0.55 * curve;
-              gsap.set(nextSection, {
-                filter: `blur(${blur}px)`,
-                opacity,
-                pointerEvents: curve > 0.05 ? "none" : "auto",
-              });
-            }
           },
         },
         defaults: { ease: "power2.inOut" },
@@ -95,12 +67,7 @@ export default function JourneyStory() {
       }
     }, section);
 
-    return () => {
-      ctx.revert();
-      if (nextSection) {
-        gsap.set(nextSection, { filter: "blur(0px)", opacity: 1, pointerEvents: "auto" });
-      }
-    };
+    return () => ctx.revert();
   }, []);
 
   return (

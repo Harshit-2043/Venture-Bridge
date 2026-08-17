@@ -1,6 +1,4 @@
 .section {
-  position: relative;
-  z-index: 1;
   padding-block: clamp(80px, 10vw, 140px);
   background: linear-gradient(180deg, var(--vb-white) 0%, #f3f6ff 22%, #f3f6ff 78%, var(--vb-white) 100%);
 }
