@@ -8,7 +8,7 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  will-change: transform, opacity;
+  will-change: filter, opacity;
 }
 
 /* SSR-safe default before GSAP hydrates: only the first stage's text

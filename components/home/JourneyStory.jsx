@@ -14,6 +14,7 @@ let registered = false;
 export default function JourneyStory() {
   const sectionRef = useRef(null);
   const visualsRef = useRef([]);
+  const textSlidesRef = useRef([]);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -26,9 +27,13 @@ export default function JourneyStory() {
     const visuals = visualsRef.current;
     const n = CATEGORY_ORDER.length;
 
+    const textSlides = textSlidesRef.current;
+
     const ctx = gsap.context(() => {
       gsap.set(visuals, { autoAlpha: 0, y: 34, scale: 1.03, filter: "blur(6px)" });
       gsap.set(visuals[0], { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)" });
+      gsap.set(textSlides, { opacity: 0, filter: "blur(10px)" });
+      gsap.set(textSlides[0], { opacity: 1, filter: "blur(0px)" });
 
       // Single ScrollTrigger for the whole pinned scene — scrub: true so scroll
       // position maps directly (ScrollSmoother already supplies the easing).
@@ -45,8 +50,37 @@ export default function JourneyStory() {
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const idx = Math.min(n - 1, Math.round(self.progress * (n - 1)));
+            const value = self.progress * (n - 1); // continuous 0..n-1
+            const idx = Math.min(n - 1, Math.round(value));
             setActive(idx);
+
+            // Rack-focus: the stage text physically stays in place, but the
+            // outgoing slide progressively blurs/fades toward the background
+            // (blur 0 -> 10px, opacity 1 -> 0) exactly as the incoming slide
+            // sharpens into the foreground over the same span — driven by
+            // the same continuous scroll progress as the stage visuals
+            // above, not a separate fixed-duration animation.
+            textSlides.forEach((el, i) => {
+              if (!el) return;
+              const d = value - i;
+              let opacity = 0;
+              let blur = 10;
+              if (d >= -1 && d <= 0) {
+                const t = 1 + d; // approaching this slide: blurred -> sharp
+                opacity = t;
+                blur = 10 * (1 - t);
+              } else if (d > 0 && d <= 1) {
+                const t = d; // leaving this slide: sharp -> blurred
+                opacity = 1 - t;
+                blur = 10 * t;
+              }
+              gsap.set(el, {
+                opacity,
+                filter: `blur(${blur}px)`,
+                visibility: opacity > 0.01 ? "visible" : "hidden",
+                pointerEvents: opacity > 0.5 ? "auto" : "none",
+              });
+            });
           },
         },
         defaults: { ease: "power2.inOut" },
@@ -88,7 +122,7 @@ export default function JourneyStory() {
             })}
           </ol>
 
-          <StageTextSwap activeIndex={active}>
+          <StageTextSwap activeIndex={active} slidesRef={textSlidesRef}>
             {CATEGORY_ORDER.map((slug) => {
               const cat = CATEGORIES[slug];
               return (
