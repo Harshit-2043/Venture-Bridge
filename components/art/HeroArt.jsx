@@ -4,83 +4,88 @@ import { useId } from "react";
 import styles from "./HeroArt.module.css";
 
 /**
- * Large layered hero composition: a bridge skyline built from the logo's arch
- * motif, a rising capital/growth line, and floating connection nodes —
- * business + growth + capital + connection, in three parallax layers.
+ * The hero's visual focal point: one large monumental arch (the logo's motif,
+ * scaled up as a single piece of environmental brand art rather than a
+ * repeated decorative pattern), a rising capital line, and a small collage of
+ * floating cards that preview the Start / Manage / Scale narrative.
+ *
+ * Three depth layers, exposed via refs so the parent can drive independent
+ * load-in and scroll choreography per layer (background carries the most
+ * blur/parallax travel, the foreground cards stay sharp and readable).
  */
-export default function HeroArt() {
+export default function HeroArt({ layerRefs }) {
   const uid = useId().replace(/[:]/g, "");
   const g = (name) => `${name}-${uid}`;
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.layerBack} data-speed="0.8">
-        <svg viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+      <div className={styles.layerBack} ref={layerRefs?.back}>
+        <svg viewBox="0 0 600 700" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
           <defs>
-            <radialGradient id={g("field")} cx="60%" cy="35%" r="55%">
+            <linearGradient id={g("arch")} x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stopColor="#0B38E9" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#0B38E9" stopOpacity="0.35" />
+            </linearGradient>
+            <radialGradient id={g("field")} cx="60%" cy="20%" r="60%">
               <stop offset="0%" stopColor="#0B38E9" stopOpacity="0.16" />
               <stop offset="100%" stopColor="#0B38E9" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <circle cx="380" cy="220" r="280" fill={`url(#${g("field")})`} />
+          <circle cx="360" cy="200" r="320" fill={`url(#${g("field")})`} />
+          <path
+            d="M120 640 V330 C120 210 190 150 255 150 C320 150 390 210 390 330 V640"
+            fill={`url(#${g("arch")})`}
+          />
+          <path
+            d="M300 640 V420 C300 350 335 310 380 310 C425 310 460 350 460 420 V640"
+            fill={`url(#${g("arch")})`}
+            opacity="0.4"
+          />
         </svg>
       </div>
 
-      <div className={styles.layerMid} data-speed="1">
-        <svg viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+      <div className={styles.layerMid} ref={layerRefs?.mid}>
+        <svg viewBox="0 0 600 700" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
           <defs>
-            <linearGradient id={g("arch")} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor="#0B38E9" stopOpacity="0.05" />
-              <stop offset="100%" stopColor="#0B38E9" stopOpacity="0.85" />
-            </linearGradient>
-          </defs>
-          {[
-            { x: 60, h: 190, o: 0.35 },
-            { x: 140, h: 260, o: 0.5 },
-            { x: 220, h: 340, o: 0.7 },
-            { x: 300, h: 420, o: 1 },
-            { x: 380, h: 340, o: 0.7 },
-            { x: 460, h: 260, o: 0.5 },
-            { x: 540, h: 190, o: 0.35 },
-          ].map((arch, i) => (
-            <path
-              key={i}
-              d={`M${arch.x} 560 V${560 - arch.h + 60} C${arch.x} ${560 - arch.h} ${arch.x + 30} ${
-                560 - arch.h
-              } ${arch.x + 30} ${560 - arch.h + 60} V560`}
-              fill={`url(#${g("arch")})`}
-              opacity={arch.o}
-            />
-          ))}
-        </svg>
-      </div>
-
-      <div className={styles.layerFront} data-speed="1.25">
-        <svg viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-          <defs>
-            <linearGradient id={g("growth")} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#0B38E9" stopOpacity="0.15" />
+            <linearGradient id={g("trail")} x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stopColor="#0B38E9" stopOpacity="0" />
               <stop offset="100%" stopColor="#0B38E9" stopOpacity="1" />
             </linearGradient>
           </defs>
           <path
-            d="M90 480 C180 470, 230 380, 300 340 C370 300, 400 220, 480 130"
-            stroke={`url(#${g("growth")})`}
-            strokeWidth="3.5"
+            d="M70 560 C160 540, 200 440, 280 380 C360 320, 380 220, 470 130"
+            stroke={`url(#${g("trail")})`}
+            strokeWidth="3"
             strokeLinecap="round"
             fill="none"
           />
-          <g transform="translate(480 130)">
-            <circle r="26" fill="#FFFFFF" stroke="#0B38E9" strokeWidth="2.5" />
-            <path d="M-9 6 L-1 -3 L5 3 L12 -8" stroke="#0B38E9" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            <path d="M4 -10 L13 -9 L12 0" stroke="#0B38E9" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          </g>
-          <circle cx="90" cy="480" r="8" fill="#0B38E9" />
-          <circle cx="230" cy="400" r="6" fill="#0B38E9" opacity="0.7" />
-          <circle cx="370" cy="260" r="6" fill="#0B38E9" opacity="0.55" />
-          <line x1="90" y1="480" x2="90" y2="560" stroke="#0F172A" strokeOpacity="0.12" strokeWidth="2" strokeDasharray="2 6" />
-          <line x1="480" y1="130" x2="480" y2="560" stroke="#0F172A" strokeOpacity="0.1" strokeWidth="2" strokeDasharray="2 6" />
+          <line x1="70" y1="560" x2="70" y2="640" stroke="#0F172A" strokeOpacity="0.1" strokeWidth="1.5" strokeDasharray="1 7" />
+          <line x1="470" y1="130" x2="470" y2="640" stroke="#0F172A" strokeOpacity="0.08" strokeWidth="1.5" strokeDasharray="1 7" />
+          <circle cx="70" cy="560" r="6" fill="#0B38E9" />
         </svg>
+      </div>
+
+      <div className={styles.layerFront} data-speed="1.18" ref={layerRefs?.front}>
+        <div className={`${styles.card} ${styles.cardCert}`}>
+          <span className={styles.cardDot} />
+          <div>
+            <p className={styles.cardTitle}>Certificate of Incorporation</p>
+            <p className={styles.cardSub}>Issued in 12 business days</p>
+          </div>
+        </div>
+
+        <div className={`${styles.card} ${styles.cardGrowth}`}>
+          <svg viewBox="0 0 120 60" className={styles.cardChart}>
+            <path d="M4 46 C24 40 34 22 50 26 C66 30 76 10 116 6" stroke="#0B38E9" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          </svg>
+          <p className={styles.cardTitle}>Series A closed</p>
+          <p className={styles.cardSub}>₹18Cr raised · 3.1x valuation</p>
+        </div>
+
+        <div className={`${styles.card} ${styles.cardCompliance}`}>
+          <span className={styles.cardCheck}>✓</span>
+          <p className={styles.cardSub}>Every filing, on time</p>
+        </div>
       </div>
     </div>
   );

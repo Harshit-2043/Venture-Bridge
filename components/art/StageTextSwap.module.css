@@ -1,0 +1,13 @@
+.mask {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(300px, 34vw, 380px);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.5s ease;
+  will-change: transform, opacity;
+}

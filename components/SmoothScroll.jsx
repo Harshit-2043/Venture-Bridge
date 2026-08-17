@@ -17,6 +17,7 @@ export default function SmoothScroll({ children }) {
       registered = true;
     }
 
+    let cancelled = false;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarse = window.matchMedia("(pointer: coarse)").matches;
 
@@ -32,11 +33,21 @@ export default function SmoothScroll({ children }) {
 
     // Fonts finishing after this point (or images loading in) change layout
     // heights — refresh so pinned sections and scroll ranges line up with
-    // final layout instead of the pre-font-swap measurements.
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
-    window.addEventListener("load", () => ScrollTrigger.refresh());
+    // final layout instead of the pre-font-swap measurements. Guarded against
+    // firing after this effect instance has been cleaned up (e.g. React
+    // StrictMode's dev-only double-invoke), which previously left a stray
+    // "load" listener behind and double-refreshed against stale pin spacers.
+    const onLoad = () => {
+      if (!cancelled) ScrollTrigger.refresh();
+    };
+    document.fonts?.ready.then(() => {
+      if (!cancelled) ScrollTrigger.refresh();
+    });
+    window.addEventListener("load", onLoad);
 
     return () => {
+      cancelled = true;
+      window.removeEventListener("load", onLoad);
       smootherRef.current?.kill();
       ScrollTrigger.getAll().forEach((st) => st.kill());
     };

@@ -14,6 +14,9 @@ export default function Hero() {
   const scopeRef = useRef(null);
   const textRef = useRef(null);
   const artRef = useRef(null);
+  const backRef = useRef(null);
+  const midRef = useRef(null);
+  const frontRef = useRef(null);
 
   useEffect(() => {
     if (!registered) {
@@ -22,27 +25,9 @@ export default function Hero() {
     }
 
     const ctx = gsap.context(() => {
-      // Scroll-linked blur: as the hero exits, its content softens and lifts
-      // away rather than cutting off hard — text clears first (foreground,
-      // minimal blur budget so it's never unreadable while still legible),
-      // the visual composition carries a touch more (it's decorative depth).
-      gsap.to(textRef.current, {
-        filter: "blur(10px)",
-        opacity: 0.2,
-        y: -50,
-        ease: "none",
-        scrollTrigger: { trigger: scopeRef.current, start: "top top", end: "bottom top", scrub: true },
-      });
-      gsap.to(artRef.current, {
-        filter: "blur(16px)",
-        opacity: 0.25,
-        y: -30,
-        scale: 0.97,
-        ease: "none",
-        scrollTrigger: { trigger: scopeRef.current, start: "top top", end: "bottom top", scrub: true },
-      });
-
-      const tl = gsap.timeline({ delay: 0.15 });
+      // --- Load-in: depth-ordered. Background carries the most blur/scale,
+      // the foreground story cards arrive last and sharp. ---
+      const tl = gsap.timeline({ delay: 0.1 });
       tl.fromTo(
         `.${styles.eyebrow}`,
         { opacity: 0, y: 14 },
@@ -52,33 +37,61 @@ export default function Hero() {
           `.${styles.sub}`,
           { opacity: 0, y: 20 },
           { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" },
-          "-=0.3"
+          "-=0.35"
         )
         .fromTo(
           `.${styles.actions} > *`,
           { opacity: 0, y: 16 },
           { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" },
-          "-=0.5"
+          "-=0.55"
         )
         .fromTo(
           `.${styles.stat}`,
           { opacity: 0, y: 16 },
           { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" },
-          "-=0.5"
+          "-=0.55"
         )
         .fromTo(
-          artRef.current,
-          { opacity: 0, scale: 1.06, filter: "blur(18px)" },
-          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.5, ease: "power3.out" },
-          "-=1.1"
+          backRef.current,
+          { opacity: 0, scale: 1.12, filter: "blur(18px)" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.6, ease: "power3.out" },
+          "-=1.3"
+        )
+        .fromTo(
+          midRef.current,
+          { opacity: 0, scale: 1.06, filter: "blur(9px)" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.3, ease: "power3.out" },
+          "-=1.2"
+        )
+        .fromTo(
+          frontRef.current?.children || [],
+          { opacity: 0, y: 22, filter: "blur(3px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, stagger: 0.1, ease: "power3.out" },
+          "-=0.9"
         );
+
+      // --- Scroll-out: typography and visual move independently, text
+      // staying legible longer than the decorative art. Deliberately created
+      // only once the entrance timeline finishes (onComplete below), not
+      // alongside it — a scrubbed ScrollTrigger renders itself immediately on
+      // creation, which would otherwise fight the still-running entrance
+      // tween for control of the same properties on the same elements and
+      // freeze things mid-fade. ---
+      tl.eventCallback("onComplete", () => {
+        const exit = { trigger: scopeRef.current, start: "top top", end: "bottom top", scrub: true };
+        gsap.to(textRef.current, { y: -40, opacity: 0.25, filter: "blur(4px)", ease: "none", scrollTrigger: exit });
+        gsap.to(frontRef.current, { y: -20, opacity: 0.35, filter: "blur(2px)", ease: "none", scrollTrigger: exit });
+        gsap.to(midRef.current, { y: -60, opacity: 0.3, ease: "none", scrollTrigger: exit });
+        gsap.to(backRef.current, { y: -90, scale: 0.94, filter: "blur(10px)", opacity: 0.4, ease: "none", scrollTrigger: exit });
+      });
     }, scopeRef);
+
     return () => ctx.revert();
   }, []);
 
   return (
     <section className={styles.hero} ref={scopeRef}>
-      <div className={styles.grid} data-speed="1.05" aria-hidden="true" />
+      <div className={styles.grid} aria-hidden="true" />
 
       <div className={`vb-container ${styles.inner}`}>
         <div className={styles.text} ref={textRef}>
@@ -89,8 +102,7 @@ export default function Hero() {
           </SplitReveal>
 
           <p className={styles.sub}>
-            VentureBridge helps founders start, manage and scale their businesses —
-            one bridge from incorporation to compliance to your next round of capital.
+            One partner from incorporation to compliance to your next round of capital.
           </p>
 
           <div className={styles.actions}>
@@ -105,7 +117,7 @@ export default function Hero() {
           <div className={styles.stats}>
             <div className={styles.stat}>
               <span className={styles.statNum}>3</span>
-              <span className={styles.statLabel}>Stages of support — Start, Manage, Scale</span>
+              <span className={styles.statLabel}>Stages — Start, Manage, Scale</span>
             </div>
             <div className={styles.stat}>
               <span className={styles.statNum}>40+</span>
@@ -113,17 +125,17 @@ export default function Hero() {
             </div>
             <div className={styles.stat}>
               <span className={styles.statNum}>1</span>
-              <span className={styles.statLabel}>Team, from paperwork to capital</span>
+              <span className={styles.statLabel}>Team, start to scale</span>
             </div>
           </div>
         </div>
 
         <div className={styles.art} ref={artRef} aria-hidden="true">
-          <HeroArt />
+          <HeroArt layerRefs={{ back: backRef, mid: midRef, front: frontRef }} />
         </div>
       </div>
 
-      <div className={styles.scrollCue} data-speed="1.1">
+      <div className={styles.scrollCue}>
         <span />
         Scroll
       </div>

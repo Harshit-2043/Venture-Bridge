@@ -7,12 +7,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./JourneyStory.module.css";
 import { CATEGORY_ORDER, CATEGORIES } from "@/lib/services";
 import StageArt from "@/components/art/StageArt";
+import StageTextSwap from "@/components/art/StageTextSwap";
 
 let registered = false;
 
 export default function JourneyStory() {
   const sectionRef = useRef(null);
-  const panelsRef = useRef([]);
+  const visualsRef = useRef([]);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -22,23 +23,23 @@ export default function JourneyStory() {
     }
 
     const section = sectionRef.current;
-    const panels = panelsRef.current;
+    const visuals = visualsRef.current;
     const n = CATEGORY_ORDER.length;
 
     const ctx = gsap.context(() => {
-      gsap.set(panels, { autoAlpha: 0, y: 50, scale: 0.96, filter: "blur(18px)" });
-      gsap.set(panels[0], { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)" });
+      gsap.set(visuals, { autoAlpha: 0, y: 34, scale: 1.03, filter: "blur(6px)" });
+      gsap.set(visuals[0], { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)" });
 
-      // One ScrollTrigger drives the whole pinned scene. Scroll position maps
-      // directly to progress (scrub: true) — ScrollSmoother already supplies the
-      // easing, so stacking a second scrub lag on top is what caused the
-      // stuck/rubber-band feel. This keeps the user in full control of position
-      // at every point, and the section releases naturally once progress hits 1.
+      // Single ScrollTrigger for the whole pinned scene — scrub: true so scroll
+      // position maps directly (ScrollSmoother already supplies the easing).
+      // The visual choreography is sequenced (outgoing finishes leaving before
+      // the incoming scene becomes dominant) rather than a straight crossfade,
+      // so the two scenes never both read as "the current one" at once.
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: () => `+=${window.innerHeight * (n - 1) * 1.2}`,
+          end: () => `+=${window.innerHeight * (n - 1) * 1.3}`,
           pin: true,
           scrub: true,
           anticipatePin: 1,
@@ -48,19 +49,20 @@ export default function JourneyStory() {
             setActive(idx);
           },
         },
-        defaults: { ease: "none" },
+        defaults: { ease: "power2.inOut" },
       });
 
       for (let i = 1; i < n; i++) {
+        const seg = i - 1;
         tl.to(
-          panels[i - 1],
-          { autoAlpha: 0, y: -50, scale: 0.96, filter: "blur(18px)" },
-          i - 1
+          visuals[i - 1],
+          { autoAlpha: 0, y: -34, scale: 0.94, filter: "blur(8px)" },
+          seg
         ).fromTo(
-          panels[i],
-          { autoAlpha: 0, y: 50, scale: 0.96, filter: "blur(18px)" },
+          visuals[i],
+          { autoAlpha: 0, y: 34, scale: 1.05, filter: "blur(8px)" },
           { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)" },
-          i - 1
+          seg + 0.22
         );
       }
     }, section);
@@ -73,7 +75,7 @@ export default function JourneyStory() {
       <div className={`vb-container ${styles.inner}`}>
         <div className={styles.rail}>
           <p className="vb-eyebrow">The VentureBridge Journey</p>
-          <h2 className={styles.railHeading}>One partner, every stage.</h2>
+
           <ol className={styles.steps}>
             {CATEGORY_ORDER.map((slug, i) => {
               const cat = CATEGORIES[slug];
@@ -85,37 +87,39 @@ export default function JourneyStory() {
               );
             })}
           </ol>
-        </div>
 
-        <div className={styles.stage}>
-          {CATEGORY_ORDER.map((slug, i) => {
-            const cat = CATEGORIES[slug];
-            return (
-              <div
-                key={slug}
-                ref={(el) => (panelsRef.current[i] = el)}
-                className={styles.panel}
-                style={i === 0 ? undefined : { position: "absolute", inset: 0 }}
-              >
-                <div className={styles.panelText}>
-                  <span className={styles.panelNum}>{cat.number}</span>
-                  <h3 className={styles.panelHeading}>{cat.heading}</h3>
-                  <p className={styles.panelTagline}>{cat.tagline}</p>
-                  <ul className={styles.chips}>
-                    {cat.services.slice(0, 5).map((s) => (
+          <StageTextSwap activeIndex={active}>
+            {CATEGORY_ORDER.map((slug) => {
+              const cat = CATEGORIES[slug];
+              return (
+                <div key={slug} className={styles.textBlock}>
+                  <h3 className={styles.heading}>{cat.heading}</h3>
+                  <p className={styles.tagline}>{cat.tagline}</p>
+                  <ul className={styles.list}>
+                    {cat.services.slice(0, 4).map((s) => (
                       <li key={s.slug}>{s.name}</li>
                     ))}
                   </ul>
-                  <Link href={`/${slug}`} className={`vb-btn vb-btn--primary ${styles.panelCta}`}>
+                  <Link href={`/${slug}`} className={`vb-btn vb-btn--primary ${styles.cta}`}>
                     Explore {cat.label}
                   </Link>
                 </div>
-                <div className={styles.panelArt} aria-hidden="true">
-                  <StageArt stage={slug} />
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </StageTextSwap>
+        </div>
+
+        <div className={styles.stage}>
+          {CATEGORY_ORDER.map((slug, i) => (
+            <div
+              key={slug}
+              ref={(el) => (visualsRef.current[i] = el)}
+              className={styles.visual}
+              style={i === 0 ? undefined : { position: "absolute", inset: 0 }}
+            >
+              <StageArt stage={slug} />
+            </div>
+          ))}
         </div>
       </div>
     </section>
