@@ -1,7 +1,25 @@
 .hero {
+  position: relative;
   padding-top: calc(84px + clamp(50px, 8vw, 100px));
   padding-bottom: clamp(50px, 6vw, 80px);
   background: linear-gradient(180deg, #fbfcff 0%, var(--vb-white) 65%);
+  overflow: hidden;
+}
+
+.heroArt {
+  position: absolute;
+  top: -10%;
+  right: -6%;
+  width: min(46vw, 560px);
+  height: 100%;
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero :global(.vb-container) {
+  position: relative;
+  z-index: 1;
 }
 
 .heading {

@@ -1,7 +1,19 @@
 .section {
+  position: relative;
   padding-block: clamp(80px, 10vw, 140px);
   background: var(--vb-navy);
   color: var(--vb-white);
+}
+
+.section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(180deg, var(--vb-white) 0%, var(--vb-navy) 100%);
+  pointer-events: none;
 }
 
 .head {
@@ -17,8 +29,18 @@
 }
 
 .list {
+  position: relative;
   margin-top: clamp(50px, 6vw, 80px);
+  margin-left: clamp(0px, 2vw, 24px);
+  padding-left: clamp(16px, 3vw, 32px);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 560px) {
+  .list {
+    margin-left: 4px;
+    padding-left: 20px;
+  }
 }
 
 .row {

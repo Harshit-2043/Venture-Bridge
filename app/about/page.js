@@ -1,6 +1,8 @@
 import Link from "next/link";
 import SplitReveal from "@/components/SplitReveal";
 import Reveal from "@/components/Reveal";
+import ImageReveal from "@/components/ImageReveal";
+import HeroArt from "@/components/art/HeroArt";
 import styles from "./page.module.css";
 
 export const metadata = {
@@ -26,6 +28,11 @@ export default function AboutPage() {
   return (
     <>
       <section className={styles.hero}>
+        <div className={styles.heroArt} aria-hidden="true">
+          <ImageReveal from="right">
+            <HeroArt />
+          </ImageReveal>
+        </div>
         <div className="vb-container">
           <p className="vb-eyebrow">About VentureBridge</p>
           <SplitReveal as="h1" className={styles.heading} type="lines">

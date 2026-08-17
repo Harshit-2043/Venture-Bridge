@@ -1,5 +1,9 @@
+"use client";
+
+import { useRef } from "react";
 import Reveal from "@/components/Reveal";
 import SplitReveal from "@/components/SplitReveal";
+import ProcessPath from "@/components/art/ProcessPath";
 import styles from "./Process.module.css";
 
 const STEPS = [
@@ -31,6 +35,8 @@ const STEPS = [
 ];
 
 export default function Process() {
+  const listRef = useRef(null);
+
   return (
     <section className={styles.section}>
       <div className="vb-container">
@@ -41,7 +47,8 @@ export default function Process() {
           </SplitReveal>
         </div>
 
-        <div className={styles.list}>
+        <div className={styles.list} ref={listRef}>
+          <ProcessPath steps={STEPS} trigger={listRef} />
           {STEPS.map((step, i) => (
             <Reveal as="div" className={styles.row} key={step.n} delay={i * 0.04} start="top 92%">
               <span className={styles.num}>{step.n}</span>

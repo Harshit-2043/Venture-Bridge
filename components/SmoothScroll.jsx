@@ -30,6 +30,12 @@ export default function SmoothScroll({ children }) {
       ignoreMobileResize: true,
     });
 
+    // Fonts finishing after this point (or images loading in) change layout
+    // heights — refresh so pinned sections and scroll ranges line up with
+    // final layout instead of the pre-font-swap measurements.
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    window.addEventListener("load", () => ScrollTrigger.refresh());
+
     return () => {
       smootherRef.current?.kill();
       ScrollTrigger.getAll().forEach((st) => st.kill());

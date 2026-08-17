@@ -24,40 +24,53 @@ export default function SplitReveal({
       gsap.registerPlugin(ScrollTrigger, SplitText);
       registered = true;
     }
-    const el = ref.current;
-    if (!el) return;
+    if (!ref.current) return;
 
     let split;
-    const ctx = gsap.context(() => {
-      split = new SplitText(el, {
-        type,
-        mask: type,
-        linesClass: "vb-split-line",
-        wordsClass: "vb-split-word",
-      });
-      const targets = type === "lines" ? split.lines : split.words;
+    let ctx;
+    let cancelled = false;
 
-      gsap.fromTo(
-        targets,
-        { y: "110%", opacity: 0 },
-        {
-          y: "0%",
-          opacity: 1,
-          duration: 1,
-          delay,
-          stagger: 0.045,
-          ease: "power4.out",
-          scrollTrigger: {
-            trigger: trigger?.current || el,
-            start,
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-    }, el);
+    // Wait for the webfont to actually be loaded before splitting into lines/words.
+    // Splitting against the fallback font's metrics and then having the real
+    // font swap in afterward changes line breaks — which reflows the split
+    // spans and reads as the page "reloading" a moment after it appeared.
+    const ready = document.fonts?.ready || Promise.resolve();
+    ready.then(() => {
+      if (cancelled || !ref.current) return;
+      const el = ref.current;
+
+      ctx = gsap.context(() => {
+        split = new SplitText(el, {
+          type,
+          mask: type,
+          linesClass: "vb-split-line",
+          wordsClass: "vb-split-word",
+        });
+        const targets = type === "lines" ? split.lines : split.words;
+
+        gsap.fromTo(
+          targets,
+          { y: "110%", opacity: 0 },
+          {
+            y: "0%",
+            opacity: 1,
+            duration: 1,
+            delay,
+            stagger: 0.045,
+            ease: "power4.out",
+            scrollTrigger: {
+              trigger: trigger?.current || el,
+              start,
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      }, el);
+    });
 
     return () => {
-      ctx.revert();
+      cancelled = true;
+      ctx?.revert();
       split?.revert();
     };
   }, [type, delay, start, trigger]);
