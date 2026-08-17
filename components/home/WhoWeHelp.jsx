@@ -29,7 +29,7 @@ const GROUPS = [
 
 export default function WhoWeHelp() {
   return (
-    <section className={styles.section}>
+    <section id="who-we-help" className={styles.section}>
       <div className="vb-container">
         <div className={styles.head}>
           <p className="vb-eyebrow">Who We Help</p>

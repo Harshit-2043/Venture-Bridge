@@ -1,5 +1,6 @@
 .section {
   position: relative;
+  z-index: 3;
   background: var(--vb-white);
   min-height: 100svh;
   display: flex;
