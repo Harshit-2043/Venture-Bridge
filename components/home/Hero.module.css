@@ -65,7 +65,6 @@
   position: relative;
   z-index: 1;
   max-width: 880px;
-  will-change: transform, opacity, filter;
 }
 
 .eyebrow {

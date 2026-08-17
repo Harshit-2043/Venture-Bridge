@@ -7,11 +7,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 let registered = false;
 
 const VARIANTS = {
-  up: { y: 54, opacity: 0, filter: "blur(14px)" },
-  fade: { opacity: 0, filter: "blur(10px)" },
-  scale: { scale: 0.92, opacity: 0, filter: "blur(16px)" },
-  left: { x: -40, opacity: 0, filter: "blur(10px)" },
-  right: { x: 40, opacity: 0, filter: "blur(10px)" },
+  up: { y: 46, opacity: 0, filter: "blur(6px)" },
+  fade: { opacity: 0 },
+  scale: { scale: 0.94, opacity: 0, filter: "blur(4px)" },
+  left: { x: -40, opacity: 0 },
+  right: { x: 40, opacity: 0 },
 };
 
 export default function Reveal({
@@ -19,7 +19,7 @@ export default function Reveal({
   children,
   variant = "up",
   delay = 0,
-  duration = 1.3,
+  duration = 1.1,
   className,
   start = "top 85%",
   ...rest

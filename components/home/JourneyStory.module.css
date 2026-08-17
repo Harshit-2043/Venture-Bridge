@@ -73,7 +73,6 @@
   background: var(--vb-grey);
   border-radius: var(--vb-radius-lg);
   padding: clamp(32px, 4vw, 56px);
-  will-change: transform, opacity, filter;
   display: flex;
   flex-direction: column;
   min-height: 520px;

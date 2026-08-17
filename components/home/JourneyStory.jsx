@@ -22,44 +22,47 @@ export default function JourneyStory() {
 
     const section = sectionRef.current;
     const panels = panelsRef.current;
-    const n = CATEGORY_ORDER.length;
-
     const ctx = gsap.context(() => {
-      gsap.set(panels, { autoAlpha: 0, y: 50, scale: 0.96, filter: "blur(16px)" });
-      gsap.set(panels[0], { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)" });
+      gsap.set(panels, { autoAlpha: 0, y: 40, scale: 0.97 });
+      gsap.set(panels[0], { autoAlpha: 1, y: 0, scale: 1 });
 
-      // Single timeline driving the whole pinned scene — one ScrollTrigger only,
-      // so scroll position maps 1:1 (via ScrollSmoother's own easing) instead of
-      // stacking a second scrub lag on top, which is what produced the stall/rubber-band feel.
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top top",
-          end: () => `+=${window.innerHeight * (n - 1) * 1.2}`,
-          pin: true,
-          scrub: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const idx = Math.min(n - 1, Math.round(self.progress * (n - 1)));
-            setActive(idx);
-          },
+      const n = CATEGORY_ORDER.length;
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: () => `+=${window.innerHeight * (n - 1) * 1.15}`,
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          const idx = Math.min(n - 1, Math.floor(self.progress * n));
+          setActive(idx);
         },
-        defaults: { ease: "none" },
       });
 
-      for (let i = 1; i < n; i++) {
-        tl.to(
-          panels[i - 1],
-          { autoAlpha: 0, y: -50, scale: 0.96, filter: "blur(16px)" },
-          i - 1
-        ).fromTo(
-          panels[i],
-          { autoAlpha: 0, y: 50, scale: 0.96, filter: "blur(16px)" },
-          { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)" },
-          i - 1
-        );
-      }
+      panels.forEach((panel, i) => {
+        if (i === 0) return;
+        const start = i / n;
+        const mid = (i + 0.5) / n;
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: section,
+              start: "top top",
+              end: () => `+=${window.innerHeight * (n - 1) * 1.15}`,
+              scrub: 0.6,
+            },
+          })
+          .fromTo(
+            panel,
+            { autoAlpha: 0, y: 40, scale: 0.97 },
+            { autoAlpha: 1, y: 0, scale: 1, ease: "none" },
+            start
+          )
+          .to(panels[i - 1], { autoAlpha: 0, y: -40, scale: 0.97, ease: "none" }, start);
+      });
+
+      return () => st.kill();
     }, section);
 
     return () => ctx.revert();
