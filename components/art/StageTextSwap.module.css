@@ -8,6 +8,13 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.5s ease;
   will-change: transform, opacity;
+}
+
+/* SSR-safe default before GSAP hydrates: only the first stage's text
+   (matching JourneyStory's initial activeIndex) is visible, so there is no
+   flash of every stage's text stacked on top of each other pre-hydration. */
+.slide:not(:first-child) {
+  opacity: 0;
+  visibility: hidden;
 }
