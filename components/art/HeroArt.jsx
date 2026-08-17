@@ -65,7 +65,7 @@ export default function HeroArt({ layerRefs }) {
         </svg>
       </div>
 
-      <div className={styles.layerFront} data-speed="1.18" ref={layerRefs?.front}>
+      <div className={styles.layerFront} ref={layerRefs?.front}>
         <div className={`${styles.card} ${styles.cardCert}`}>
           <span className={styles.cardDot} />
           <div>
